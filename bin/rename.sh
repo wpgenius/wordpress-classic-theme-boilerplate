@@ -91,6 +91,9 @@ FUNC=$(snake "$FUNC")
 CONST=$(printf '%s' "$FUNC" | tr '[:lower:]' '[:upper:]')
 # Hyphenated form, for script and style handles, CSS classes and pattern names.
 KEBAB=$(printf '%s' "$FUNC" | tr '_' '-')
+# Class prefix: the function prefix with each word capitalised (acme_journal ->
+# Acme_Journal), so PHPCS's prefix check, which ignores case, accepts it.
+CLASS=$(printf '%s' "$FUNC" | perl -pe 's/(^|_)([a-z])/$1\u$2/g')
 
 [ -n "$SLUG" ] && [ -n "$STUDLY" ] && [ -n "$FUNC" ] || die "the name must contain letters or numbers."
 if [ -n "$GITHUB" ]; then
@@ -108,6 +111,7 @@ Your theme:
   Name            $NAME
   Folder / slug   $SLUG   (text domain: $SLUG, translation file: languages/$SLUG.pot)
   Prefix          $FUNC   (functions, hooks)   constants: ${CONST}_*
+                  ${CLASS}_*   (classes, in includes/class-$KEBAB-*.php)
                   $KEBAB-*   (script and style handles, pattern names, block styles)
   Author          ${AUTHOR:-(unchanged)}${AUTHOR_URI:+  <$AUTHOR_URI>}
   Theme URI       ${THEME_URI:-(unchanged)}
@@ -123,7 +127,7 @@ if [ "$YES" -eq 0 ]; then
 fi
 
 # ---------------------------------------------------------------- rename
-export NAME SLUG STUDLY CONST FUNC KEBAB GITHUB OLD_SLUG OLD_NAME OLD_REPO OLD_AUTHOR
+export NAME SLUG STUDLY CLASS CONST FUNC KEBAB GITHUB OLD_SLUG OLD_NAME OLD_REPO OLD_AUTHOR
 export DESCRIPTION AUTHOR AUTHOR_URI THEME_URI CONTRIBUTORS YEAR
 
 files=$(grep -rlI --exclude-dir={.git,.claude,vendor,node_modules,release} \
@@ -136,6 +140,7 @@ if [ -n "$files" ]; then
 			s/\Q$ENV{OLD_REPO}\E/$ENV{GITHUB}/g if length $ENV{GITHUB};
 			s/\Q$ENV{OLD_SLUG}\E/$ENV{SLUG}/g;
 			s/\Q$ENV{OLD_NAME}\E/$ENV{NAME}/g;
+			s/MyTheme_/$ENV{CLASS}_/g;         # class names
 			s/MyTheme/$ENV{STUDLY}/g;
 			s/MYTHEME/$ENV{CONST}/g;
 			s/mytheme-/$ENV{KEBAB}-/g;          # handles, CSS classes, pattern and block style names
@@ -153,6 +158,16 @@ if [ -f .github/workflows/ci.yml ]; then
 		s/^# In the boilerplate itself it also renames a copy and tests the result\.\n//m;
 	' .github/workflows/ci.yml
 fi
+
+# Class files are named after their class (WordPress.Files.FileName), so they
+# follow the new class prefix: MyTheme_Setup in class-mytheme-setup.php becomes
+# Acme_Journal_Setup in class-acme-journal-setup.php. The requires in
+# includes/theme-init.php were already changed with the other mytheme- names.
+for f in includes/class-mytheme-*.php; do
+	[ -e "$f" ] || continue
+	new="includes/class-$KEBAB-${f#includes/class-mytheme-}"
+	git mv -f "$f" "$new" 2>/dev/null || mv "$f" "$new"
+done
 
 if [ -f "languages/$OLD_SLUG.pot" ]; then
 	git mv -f "languages/$OLD_SLUG.pot" "languages/$SLUG.pot" 2>/dev/null || mv "languages/$OLD_SLUG.pot" "languages/$SLUG.pot"
