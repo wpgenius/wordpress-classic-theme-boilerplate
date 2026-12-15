@@ -1,0 +1,10 @@
+# Theme Check findings this theme accepts, one grep -E pattern per line,
+# matched against the REQUIRED and WARNING lines of
+# release/presubmit/theme-check.txt:
+#   <TYPE> <check class> <message>
+# bin/presubmit/run.sh --strict passes when every REQUIRED and WARNING finding
+# matches a pattern here. Accepted ones are still printed.
+#
+# Keep this for findings WordPress.org accepts for this theme, with the reason
+# in a comment above each pattern. Fix everything else. Blank lines and lines
+# starting with # are ignored. Per theme.

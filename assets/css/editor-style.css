@@ -1,0 +1,19 @@
+/*
+ * Editor styles: loaded in the block editor on top of the styles theme.json
+ * generates. Keep the rules that make the editor look like the front end here.
+ */
+
+body {
+	font-family: var(--wp--preset--font-family--system);
+	line-height: 1.6;
+}
+
+a {
+	color: var(--wp--preset--color--primary);
+}
+
+.wp-block-quote.is-style-mytheme-highlight {
+	padding: 1.5rem;
+	border-left: 4px solid var(--wp--preset--color--primary);
+	background-color: var(--wp--preset--color--subtle);
+}

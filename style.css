@@ -1,0 +1,456 @@
+/*
+Theme Name: WordPress Classic Theme Boilerplate
+Theme URI: https://github.com/wpgenius/wordpress-classic-theme-boilerplate
+Author: Team WPGenius
+Author URI: https://wpgenius.in
+Description: A minimal classic theme to start from: accessible markup, a menu, a sidebar, block editor support through theme.json, and every template a classic theme needs.
+Requires at least: 6.6
+Tested up to: 7.2
+Requires PHP: 7.4
+Version: 1.0.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: wordpress-classic-theme-boilerplate
+Tags: blog, two-columns, right-sidebar, custom-background, custom-header, custom-logo, custom-menu, editor-style, featured-images, threaded-comments, translation-ready, block-styles, wide-blocks
+
+WordPress Classic Theme Boilerplate, (C) 2026 Team WPGenius.
+WordPress Classic Theme Boilerplate is distributed under the terms of
+the GNU GPL v2 or later.
+*/
+
+/*
+ * Contents
+ * 1. Base
+ * 2. Accessibility
+ * 3. Layout
+ * 4. Header and navigation
+ * 5. Posts and pages
+ * 6. Comments
+ * 7. Widgets and sidebar
+ * 8. Footer
+ * 9. WordPress classes (alignments, captions, galleries)
+ *
+ * Colours, font sizes and the content width come from theme.json, as CSS
+ * custom properties (--wp--preset--*), so the editor and the site match.
+ */
+
+/* 1. Base */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background-color: var(--wp--preset--color--base, #fff);
+	color: var(--wp--preset--color--contrast, #1d2327);
+	font-family: var(--wp--preset--font-family--system, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif);
+	font-size: var(--wp--preset--font-size--medium, 1.125rem);
+	line-height: 1.6;
+}
+
+img,
+video,
+iframe {
+	max-width: 100%;
+	height: auto;
+}
+
+a {
+	color: var(--wp--preset--color--primary, #2546b8);
+	text-underline-offset: 0.15em;
+}
+
+a:hover,
+a:focus {
+	text-decoration-thickness: 2px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+	outline: 2px solid var(--wp--preset--color--primary, #2546b8);
+	outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	line-height: 1.25;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="search"],
+textarea {
+	max-width: 100%;
+	padding: 0.5em 0.75em;
+	border: 1px solid var(--wp--preset--color--muted, #646970);
+	border-radius: 4px;
+	font: inherit;
+}
+
+button,
+input[type="submit"],
+.wp-block-button__link {
+	padding: 0.5em 1em;
+	border: 0;
+	border-radius: 4px;
+	background-color: var(--wp--preset--color--primary, #2546b8);
+	color: var(--wp--preset--color--base, #fff);
+	font: inherit;
+	cursor: pointer;
+}
+
+/* 2. Accessibility */
+
+.screen-reader-text {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	border: 0;
+	white-space: nowrap;
+	overflow-wrap: normal !important;
+}
+
+.screen-reader-text:focus {
+	z-index: 100000;
+	top: 5px;
+	left: 5px;
+	display: block;
+	width: auto;
+	height: auto;
+	padding: 1em 1.5em;
+	clip-path: none;
+	background-color: var(--wp--preset--color--base, #fff);
+	color: var(--wp--preset--color--primary, #2546b8);
+	font-size: 1rem;
+	font-weight: 700;
+	text-decoration: none;
+	box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+.skip-link:focus {
+	position: fixed !important;
+}
+
+/* 3. Layout */
+
+.site-header,
+.site-content,
+.site-footer {
+	padding: 0 1.25rem;
+}
+
+.site-header__inner,
+.site-content__inner,
+.site-footer__inner {
+	max-width: var(--wp--style--global--wide-size, 1200px);
+	margin: 0 auto;
+}
+
+.site-content__inner {
+	display: grid;
+	gap: 3rem;
+	padding: 2.5rem 0;
+}
+
+@media (min-width: 60em) {
+
+	.has-sidebar .site-content__inner {
+		grid-template-columns: minmax(0, 1fr) 18rem;
+	}
+}
+
+/* 4. Header and navigation */
+
+.site-header {
+	border-bottom: 1px solid var(--wp--preset--color--subtle, #f0f0f1);
+}
+
+.site-header__inner {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	align-items: center;
+	justify-content: space-between;
+	padding: 1.25rem 0;
+}
+
+.site-header__image img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.site-title {
+	margin: 0;
+	font-size: var(--wp--preset--font-size--large, 1.5rem);
+	font-weight: 700;
+}
+
+.site-title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.site-description {
+	margin: 0.25rem 0 0;
+	color: var(--wp--preset--color--muted, #646970);
+	font-size: var(--wp--preset--font-size--small, 0.9375rem);
+}
+
+.custom-logo {
+	display: block;
+	width: auto;
+	max-height: 4rem;
+}
+
+.main-navigation ul {
+	display: none;
+	flex-direction: column;
+	gap: 0.5rem 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.main-navigation.is-open ul,
+.main-navigation ul ul {
+	display: flex;
+}
+
+.main-navigation ul ul {
+	padding-left: 1rem;
+}
+
+.main-navigation a {
+	text-decoration: none;
+}
+
+.main-navigation .current-menu-item > a {
+	text-decoration: underline;
+}
+
+@media (min-width: 48em) {
+
+	.menu-toggle {
+		display: none;
+	}
+
+	.main-navigation ul {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+	}
+
+	.main-navigation ul ul {
+		position: absolute;
+		z-index: 10;
+		display: none;
+		flex-direction: column;
+		padding: 0.75rem 1rem;
+		background-color: var(--wp--preset--color--base, #fff);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	}
+
+	.main-navigation li {
+		position: relative;
+	}
+
+	.main-navigation li:hover > ul,
+	.main-navigation li:focus-within > ul {
+		display: flex;
+	}
+}
+
+/* 5. Posts and pages */
+
+.entry {
+	margin-bottom: 3rem;
+}
+
+.entry-title {
+	margin: 0 0 0.5rem;
+	font-size: var(--wp--preset--font-size--x-large, 2rem);
+}
+
+.entry-title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.entry-meta,
+.entry-footer {
+	color: var(--wp--preset--color--muted, #646970);
+	font-size: var(--wp--preset--font-size--small, 0.9375rem);
+}
+
+.entry-footer > span {
+	margin-right: 1rem;
+}
+
+.post-thumbnail img {
+	display: block;
+	margin-bottom: 1rem;
+}
+
+.entry-content > * {
+	max-width: var(--wp--style--global--content-size, 720px);
+}
+
+.entry-content > .alignwide {
+	max-width: var(--wp--style--global--wide-size, 1200px);
+}
+
+.entry-content > .alignfull {
+	max-width: none;
+}
+
+.sticky .entry-title::before {
+	content: "\2605\00a0";
+}
+
+.page-header {
+	margin-bottom: 2rem;
+}
+
+.page-title {
+	margin: 0;
+}
+
+.nav-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	justify-content: space-between;
+	margin: 2rem 0;
+}
+
+.page-links {
+	clear: both;
+	margin: 1.5rem 0;
+}
+
+/* 6. Comments */
+
+.comment-list,
+.comment-list .children {
+	padding-left: 0;
+	list-style: none;
+}
+
+.comment-list .children {
+	margin-left: 1.5rem;
+}
+
+.comment-body {
+	margin-bottom: 1.5rem;
+	padding-bottom: 1.5rem;
+	border-bottom: 1px solid var(--wp--preset--color--subtle, #f0f0f1);
+}
+
+.comment-meta .avatar {
+	float: left;
+	margin-right: 0.75rem;
+	border-radius: 50%;
+}
+
+.bypostauthor > .comment-body .fn::after {
+	content: "\00a0\2713";
+}
+
+.comment-form label {
+	display: block;
+}
+
+.comment-form textarea {
+	width: 100%;
+}
+
+/* 7. Widgets and sidebar */
+
+.widget {
+	margin-bottom: 2rem;
+}
+
+.widget ul {
+	padding-left: 1.25rem;
+}
+
+.search-form {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.search-form .search-field {
+	flex: 1;
+	min-width: 0;
+}
+
+/* 8. Footer */
+
+.site-footer {
+	border-top: 1px solid var(--wp--preset--color--subtle, #f0f0f1);
+	color: var(--wp--preset--color--muted, #646970);
+	font-size: var(--wp--preset--font-size--small, 0.9375rem);
+}
+
+.site-footer__inner {
+	padding: 1.5rem 0;
+}
+
+/* 9. WordPress classes */
+
+.alignleft {
+	float: left;
+	margin: 0.5em 1.5em 1em 0;
+}
+
+.alignright {
+	float: right;
+	margin: 0.5em 0 1em 1.5em;
+}
+
+.aligncenter {
+	display: block;
+	clear: both;
+	margin-right: auto;
+	margin-left: auto;
+}
+
+.wp-caption {
+	max-width: 100%;
+	margin-bottom: 1.5em;
+}
+
+.wp-caption-text,
+.gallery-caption {
+	color: var(--wp--preset--color--muted, #646970);
+	font-size: var(--wp--preset--font-size--small, 0.9375rem);
+}
+
+.gallery {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+	gap: 1rem;
+}
+
+/* Block style registered in inc/block-patterns.php. */
+.wp-block-quote.is-style-mytheme-highlight {
+	padding: 1.5rem;
+	border-left: 4px solid var(--wp--preset--color--primary, #2546b8);
+	background-color: var(--wp--preset--color--subtle, #f0f0f1);
+}

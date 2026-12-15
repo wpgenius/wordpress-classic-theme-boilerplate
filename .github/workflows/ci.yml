@@ -1,0 +1,189 @@
+name: CI
+
+# Checks every pull request (and pushes to main): PHP syntax on each supported
+# PHP version, WordPress Coding Standards, JS/CSS lint, Theme Check (the
+# plugin the WordPress.org theme review runs) on the theme as it ships, and a
+# WP_DEBUG run that opens every kind of page on the lowest and newest PHP
+# (bin/presubmit/run.sh, in WordPress Playground).
+# In the boilerplate itself it also renames a copy and tests the result.
+#
+# The last job, "CI", passes only when every other job passed. It is the one
+# check the "Protect main" ruleset requires (bin/setup-github.sh), so jobs can
+# be added or renamed here without touching the ruleset.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  php-lint:
+    name: PHP ${{ matrix.php }} syntax
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep the lowest version in sync with "Requires PHP" in style.css.
+        php: ['7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+
+      - run: composer install --no-interaction --no-progress
+
+      - run: composer lint
+
+  phpcs:
+    name: Coding standards (PHPCS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer, cs2pr
+
+      - run: composer install --no-interaction --no-progress
+
+      - name: Run PHPCS (annotates the PR diff)
+        run: vendor/bin/phpcs -q --report-full --report-checkstyle=./phpcs-report.xml || (cs2pr ./phpcs-report.xml && exit 1)
+
+  js-css-lint:
+    name: JS/CSS lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint
+
+  theme-check:
+    name: Theme Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # The Theme Check plugin from WordPress.org, in WordPress Playground, on
+      # the theme as it ships. REQUIRED and WARNING findings fail the job
+      # unless bin/presubmit/accepted-warnings.txt accepts them; RECOMMENDED
+      # and INFO ones are only listed.
+      - name: Theme Check (strict)
+        run: bin/presubmit/run.sh themecheck --strict
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: theme-check
+          path: release/presubmit/theme-check.txt
+          if-no-files-found: ignore
+
+  presubmit:
+    name: Pre-submission checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # bin/presubmit/run.sh in WordPress Playground: a WP_DEBUG run on the
+      # lowest and newest PHP that opens the home page, a post, a page,
+      # archives, search results, a 404 and the feed.
+      # --strict fails the job on any PHP notice, wrong status or missing markup.
+      - name: Pre-submission checks (strict)
+        run: bin/presubmit/run.sh runtime --strict
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: presubmit
+          path: |
+            release/presubmit/runtime-*.txt
+            release/presubmit/debug-*.log
+            release/presubmit/page-*.html
+          if-no-files-found: ignore
+
+  rename:
+    name: Rename script
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # Only the boilerplate has these names; a theme made from it skips this.
+      - name: Rename to "Acme Journal" and test it
+        run: |
+          set -euo pipefail
+          if ! grep -q '^Theme Name: WordPress Classic Theme Boilerplate$' style.css; then
+            echo "Already renamed; nothing to check."
+            exit 0
+          fi
+          bin/rename.sh "Acme Journal" --author "Acme Inc" --author-uri https://example.com --github acme/acme-journal --yes
+          grep -q '^Theme Name: Acme Journal$' style.css
+          grep -q '^Text Domain: acme-journal$' style.css
+          grep -q '^Version: 1.0.0$' style.css
+          test -f languages/acme-journal.pot
+          if grep -rIn --exclude-dir={.git,.claude,vendor,node_modules,release} --exclude={README.md,rename.sh,composer.lock,package-lock.json} -ie mytheme -e wordpress-classic-theme-boilerplate .; then
+            echo "::error::bin/rename.sh left the names above behind."
+            exit 1
+          fi
+          composer install --no-interaction --no-progress
+          composer lint
+          vendor/bin/phpcs -q
+          bin/presubmit/run.sh themecheck --strict
+
+  ci:
+    name: CI
+    # Runs even when a job above failed, so the required check always reports.
+    if: always()
+    needs: [php-lint, phpcs, js-css-lint, theme-check, presubmit, rename]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All jobs passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != success ]; then
+              echo "::error::A CI job did not pass ($result)."
+              exit 1
+            fi
+          done

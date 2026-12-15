@@ -1,0 +1,39 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "WordPress Classic Theme Boilerplate demo",
+		"description": "The latest release of the theme, with a menu, a sidebar and sample posts.",
+		"author": "wpgenius",
+		"categories": [ "Theme" ]
+	},
+	"landingPage": "/",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"login": true,
+	"steps": [
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"blogname": "Classic Theme Boilerplate",
+				"blogdescription": "A minimal classic theme to start from",
+				"permalink_structure": "/%postname%/"
+			}
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "url",
+				"url": "https://github.com/wpgenius/wordpress-classic-theme-boilerplate/releases/latest/download/wordpress-classic-theme-boilerplate.zip"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require '/wordpress/wp-load.php'; wp_set_current_user( 1 ); $about = wp_insert_post( array( 'post_title' => 'About', 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:paragraph --><p>A page of the demo site.</p><!-- /wp:paragraph -->' ) ); foreach ( array( 'A week of walking the coast', 'Bread, slowly', 'Maps you draw yourself' ) as $i => $title ) { wp_insert_post( array( 'post_title' => $title, 'post_status' => 'publish', 'post_date' => gmdate( 'Y-m-d H:i:s', time() - $i * DAY_IN_SECONDS ), 'post_content' => '<!-- wp:paragraph --><p>Sample post for the theme demo. Edit it in the block editor to see the theme styles there too.</p><!-- /wp:paragraph --><!-- wp:quote {\"className\":\"is-style-mytheme-highlight\"} --><blockquote class=\"wp-block-quote is-style-mytheme-highlight\"><p>A quote in the theme\\'s Highlight style.</p></blockquote><!-- /wp:quote -->', 'tags_input' => array( 'demo' ) ) ); } $menu = wp_create_nav_menu( 'Primary' ); wp_update_nav_menu_item( $menu, 0, array( 'menu-item-title' => 'Home', 'menu-item-url' => home_url( '/' ), 'menu-item-status' => 'publish' ) ); wp_update_nav_menu_item( $menu, 0, array( 'menu-item-title' => 'About', 'menu-item-object' => 'page', 'menu-item-object-id' => $about, 'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ) ); set_theme_mod( 'nav_menu_locations', array( 'primary' => $menu ) ); update_option( 'widget_search', array( 2 => array( 'title' => '' ), '_multiwidget' => 1 ) ); update_option( 'widget_recent-posts', array( 2 => array( 'title' => '', 'number' => 5 ), '_multiwidget' => 1 ) ); update_option( 'sidebars_widgets', array( 'wp_inactive_widgets' => array(), 'sidebar-1' => array( 'search-2', 'recent-posts-2' ), 'array_version' => 3 ) );"
+		}
+	]
+}
