@@ -30,6 +30,10 @@ Appearance → Menus: create a menu and choose "Primary menu" or "Footer menu" a
 
 == Changelog ==
 
+= 1.0.0 - 2026-12-15 =
+
+* Initial release.
+
 == Copyright ==
 
 WordPress Classic Theme Boilerplate WordPress Theme, (C) 2026 Team WPGenius.
