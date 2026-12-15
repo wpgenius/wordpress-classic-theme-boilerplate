@@ -39,7 +39,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # Newer Playground CLI versions need Node 24; this one runs on Node 22.
 PLAYGROUND=${PLAYGROUND:-@wp-playground/cli@3.1.61}
 PHP_HIGH=${PHP_HIGH:-8.5}
-PORT=${PRESUBMIT_PORT:-9411}
+PORT=${PRESUBMIT_PORT:-9411}   # first of two ports (one per PHP version)
 what=all
 strict=0
 for arg in "$@"; do
@@ -79,11 +79,19 @@ JSON
 	cat "$out/theme-check.txt"
 fi
 
+# Stops a process and everything it started (npx runs the server as a child,
+# which would otherwise keep the port).
+kill_tree() { # pid
+	local child
+	for child in $(pgrep -P "$1" 2>/dev/null || true); do kill_tree "$child"; done
+	kill "$1" 2>/dev/null || true
+}
+
 # Starts a Playground server with the blueprint, opens every URL content.php
 # listed, and appends one result line per URL to runtime-<php>.txt.
-render() { # php
-	local php=$1 base="http://127.0.0.1:$PORT" log="$out/server-$1.log" pid name path status body ok
-	npx -y "$PLAYGROUND" server --blueprint="$out/bp-runtime-$php.json" --port="$PORT" "${mounts[@]}" > "$log" 2>&1 &
+render() { # php port
+	local php=$1 base="http://127.0.0.1:$2" log="$out/server-$1.log" pid name path status body ok
+	npx -y "$PLAYGROUND" server --blueprint="$out/bp-runtime-$php.json" --port="$2" "${mounts[@]}" > "$log" 2>&1 &
 	pid=$!
 	for _ in $(seq 1 300); do
 		if [ -s "$out/urls-$php.txt" ] && curl -fso /dev/null "$base/"; then break; fi
@@ -92,7 +100,8 @@ render() { # php
 	done
 	if [ ! -s "$out/urls-$php.txt" ] || ! curl -fso /dev/null "$base/"; then
 		echo "server=failed (see $log)" >> "$out/runtime-$php.txt"
-		kill "$pid" 2>/dev/null || true
+		kill_tree "$pid"
+		wait "$pid" 2>/dev/null || true
 		return 0
 	fi
 	echo "server=ok" >> "$out/runtime-$php.txt"
@@ -112,11 +121,12 @@ render() { # php
 		fi
 		echo "render $name status=$status ok=$ok" >> "$out/runtime-$php.txt"
 	done < "$out/urls-$php.txt"
-	kill "$pid" 2>/dev/null || true
+	kill_tree "$pid"
 	wait "$pid" 2>/dev/null || true
 }
 
 if [ "$what" = all ] || [ "$what" = runtime ]; then
+	port=$PORT
 	for php in "$php_low" "$PHP_HIGH"; do
 		rm -f "$out/urls-$php.txt" "$out/debug-$php.log" "$out/runtime-$php.txt"
 		cat > "$out/bp-runtime-$php.json" <<JSON
@@ -126,7 +136,9 @@ if [ "$what" = all ] || [ "$what" = runtime ]; then
 JSON
 		echo
 		echo "WP_DEBUG run on PHP $php..."
-		render "$php"
+		# A port per run, so a server that is slow to exit can't block the next.
+		render "$php" "$port"
+		port=$((port + 1))
 		cat "$out/runtime-$php.txt"
 	done
 fi
