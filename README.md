@@ -207,7 +207,8 @@ changes upstream. It is not part of the theme zip.
 style.css                 theme header (name, version, requirements, tags) and the styles
 functions.php             loads includes/theme-init.php and nothing else
 includes/theme-init.php    loads every other file in includes/, one line each
-includes/theme-setup.php   theme supports, menus, the widget area, scripts and styles
+includes/class-mytheme-setup.php   theme supports, menus, the widget area, body classes
+includes/class-mytheme-enqueue.php scripts and styles
 theme.json                colours, font sizes and layout widths for the editor and the site
 header.php / footer.php   <head>, skip link, site title or logo, menus, credits
 index.php                 blog index, and the fallback for every view
@@ -221,7 +222,7 @@ sidebar.php               the "Sidebar" widget area (shown only when it has widg
 searchform.php            the search form, with a label tied to its field
 template-parts/           the post markup per view: content, -single, -page, -search, -none
 includes/template-tags.php    date and author, categories and tags, featured image
-includes/block-patterns.php   a block pattern, its category and a block style
+includes/class-mytheme-block-patterns.php  a block pattern, its category and a block style
 assets/js/navigation.js   the menu button on small screens
 assets/css/editor-style.css  extra styles for the block editor
 languages/                translation template (.pot)
@@ -231,7 +232,7 @@ screenshot.png            1200×900, rendered from .wordpress-org/screenshot.svg
 **Add a template:** follow the [template hierarchy](https://developer.wordpress.org/themes/basics/template-hierarchy/):
 `front-page.php`, `category.php` or `single-{post_type}.php` are picked up by name.
 
-**Add a pattern:** register it in `includes/block-patterns.php`, or drop a file in a
+**Add a pattern:** register it in `includes/class-mytheme-block-patterns.php`, or drop a file in a
 `patterns/` folder (WordPress registers those itself). The `wp-patterns` skill
 in `.claude/skills/` covers both.
 

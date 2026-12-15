@@ -154,6 +154,19 @@ if [ -f .github/workflows/ci.yml ]; then
 	' .github/workflows/ci.yml
 fi
 
+# Class files are named after their class (WordPress.Files.FileName), so they
+# follow the new class prefix: MyTheme_Setup in class-mytheme-setup.php becomes
+# AcmeJournal_Setup in class-acmejournal-setup.php. The requires follow too.
+CLASS_FILE=$(printf '%s' "$STUDLY" | tr '[:upper:]' '[:lower:]')
+for f in includes/class-mytheme-*.php; do
+	[ -e "$f" ] || continue
+	new="includes/class-$CLASS_FILE-${f#includes/class-mytheme-}"
+	git mv -f "$f" "$new" 2>/dev/null || mv "$f" "$new"
+done
+if [ -f includes/theme-init.php ]; then
+	CLASS_FILE=$CLASS_FILE perl -pi -e 's/\/includes\/class-\Q$ENV{KEBAB}\E-/\/includes\/class-$ENV{CLASS_FILE}-/g' includes/theme-init.php
+fi
+
 if [ -f "languages/$OLD_SLUG.pot" ]; then
 	git mv -f "languages/$OLD_SLUG.pot" "languages/$SLUG.pot" 2>/dev/null || mv "languages/$OLD_SLUG.pot" "languages/$SLUG.pot"
 fi
