@@ -108,12 +108,13 @@ Your theme:
   Name            Acme Journal
   Folder / slug   acme-journal   (text domain: acme-journal, translation file: languages/acme-journal.pot)
   Prefix          acme_journal   (functions, hooks)   constants: ACME_JOURNAL_*
+                  Acme_Journal_*   (classes, in includes/class-acme-journal-*.php)
                   acme-journal-*   (script and style handles, pattern names, block styles)
   Version         reset to 1.0.0, changelog emptied
 ```
 
-It renames every function, constant, handle, pattern, block style and text
-domain, fills in the `style.css` header and the copyright lines, and resets the
+It renames every function, class (and its file), constant, handle, pattern,
+block style and text domain, fills in the `style.css` header and the copyright lines, and resets the
 version to 1.0.0. The slug comes from the theme name, as WordPress.org requires
 (Theme Check compares them), so name the repo and the theme folder after it.
 
