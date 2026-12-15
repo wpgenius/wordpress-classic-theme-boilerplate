@@ -78,7 +78,7 @@ if ( ! class_exists( 'MyTheme_Block_Patterns' ) ) {
 				)
 			);
 
-			// Styled in style.css and assets/css/editor-style.css (.is-style-mytheme-highlight).
+			// Styled in assets/css/style.css and assets/css/editor-style.css (.is-style-mytheme-highlight).
 			register_block_style(
 				'core/quote',
 				array(

@@ -10,7 +10,7 @@
 	"scripts": {
 		"lint": "npm run lint:js && npm run lint:css",
 		"lint:js": "wp-scripts lint-js assets/js",
-		"lint:css": "wp-scripts lint-style style.css \"assets/css/**/*.css\"",
+		"lint:css": "wp-scripts lint-style \"assets/css/**/*.css\"",
 		"format": "wp-scripts format assets"
 	},
 	"devDependencies": {

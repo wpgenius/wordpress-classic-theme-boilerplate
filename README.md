@@ -204,7 +204,7 @@ changes upstream. It is not part of the theme zip.
 ## Theme structure
 
 ```
-style.css                 theme header (name, version, requirements, tags) and the styles
+style.css                 theme header only (name, version, requirements, tags)
 functions.php             loads includes/theme-init.php and nothing else
 includes/theme-init.php    loads every other file in includes/, one line each
 includes/class-mytheme-setup.php   theme supports, menus, the widget area, body classes
@@ -224,6 +224,7 @@ template-parts/           the post markup per view: content, -single, -page, -se
 includes/template-tags.php    date and author, categories and tags, featured image
 includes/class-mytheme-block-patterns.php  a block pattern, its category and a block style
 assets/js/navigation.js   the menu button on small screens
+assets/css/style.css      the theme styles
 assets/css/editor-style.css  extra styles for the block editor
 languages/                translation template (.pot)
 screenshot.png            1200×900, rendered from .wordpress-org/screenshot.svg
@@ -236,7 +237,7 @@ screenshot.png            1200×900, rendered from .wordpress-org/screenshot.svg
 `patterns/` folder (WordPress registers those itself). The `wp-patterns` skill
 in `.claude/skills/` covers both.
 
-**Colours and sizes:** change them in `theme.json`; `style.css` reads them as
+**Colours and sizes:** change them in `theme.json`; `assets/css/style.css` reads them as
 `var(--wp--preset--color--primary)` and so on, so the editor and the site stay in step.
 
 ### Screenshot

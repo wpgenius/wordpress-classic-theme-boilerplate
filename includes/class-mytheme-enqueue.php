@@ -46,7 +46,7 @@ if ( ! class_exists( 'MyTheme_Enqueue' ) ) {
 		 * @return void
 		 */
 		public function scripts() {
-			wp_enqueue_style( 'mytheme-style', get_stylesheet_uri(), array(), MYTHEME_VERSION );
+			wp_enqueue_style( 'mytheme-style', get_template_directory_uri() . '/assets/css/style.css', array(), MYTHEME_VERSION );
 
 			wp_enqueue_script(
 				'mytheme-navigation',

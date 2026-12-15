@@ -112,7 +112,7 @@ render() { # php port
 		ok=yes
 		case "$name" in 404) [ "$status" = 404 ] || ok=no ;; *) [ "$status" = 200 ] || ok=no ;; esac
 		if [ "$name" != feed ]; then
-			grep -q "wp-content/themes/$slug/style.css" "$body" || ok=no
+			grep -qE "wp-content/themes/$slug/(assets/css/)?style\.css" "$body" || ok=no
 			grep -q 'class="skip-link' "$body" || ok=no
 			grep -q '<main id="primary"' "$body" || ok=no
 		fi
