@@ -30,6 +30,10 @@ Appearance → Menus: create a menu and choose "Primary menu" or "Footer menu" a
 
 == Changelog ==
 
+= 1.1.1 - 2026-12-26 =
+
+* Maintenance: Update the translation template (.pot)
+
 = 1.1.0 - 2026-12-26 =
 
 * Enhancement: Keep root files free of code: functions.php loads includes/theme-init.php only
