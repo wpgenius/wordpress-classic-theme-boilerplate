@@ -128,6 +128,7 @@ jobs:
           path: |
             release/presubmit/runtime-*.txt
             release/presubmit/debug-*.log
+            release/presubmit/server-*.log
             release/presubmit/page-*.html
           if-no-files-found: ignore
 
@@ -160,7 +161,8 @@ jobs:
           grep -q '^Text Domain: acme-journal$' style.css
           grep -q '^Version: 1.0.0$' style.css
           test -f languages/acme-journal.pot
-          if grep -rIn --exclude-dir={.git,.claude,vendor,node_modules,release} --exclude={README.md,rename.sh,composer.lock,package-lock.json} -ie mytheme -e wordpress-classic-theme-boilerplate .; then
+          test -f includes/class-acme-journal-setup.php
+          if grep -rIn --exclude-dir={.git,.claude,vendor,node_modules,release} --exclude={README.md,rename.sh,composer.lock} -ie mytheme -e wordpress-classic-theme-boilerplate .; then
             echo "::error::bin/rename.sh left the names above behind."
             exit 1
           fi

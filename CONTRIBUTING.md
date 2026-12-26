@@ -47,6 +47,8 @@ CI runs the same checks on every pull request.
 - Follow the [WordPress Coding Standards](https://developer.wordpress.org/coding-standards/);
   PHPCS enforces them.
 - Prefix every function, global, hook and handle with the theme prefix.
+- Keep root files free of code: add functionality as a class in `includes/`
+  (see "Theme structure" in the README) and CSS in `assets/css/style.css`.
 - Escape output late, sanitise input, and keep the markup accessible (skip
   link, landmarks, labels, keyboard use).
 - Keep PHP 7.4 compatible (the minimum in `style.css`).

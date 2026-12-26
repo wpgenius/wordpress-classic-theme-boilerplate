@@ -4,7 +4,7 @@
 # fetches the Playground CLI. Needs Node 22+, curl and a network connection.
 #
 #   bin/presubmit/run.sh              # all checks
-#   bin/presubmit/run.sh themecheck   # Theme Check only
+#   bin/presubmit/run.sh themecheck   # Theme Check and the core includes list
 #   bin/presubmit/run.sh runtime      # WP_DEBUG runs only
 #   bin/presubmit/run.sh --strict     # exit 1 when any check fails (CI)
 #
@@ -14,6 +14,16 @@
 #
 # Checks:
 #   themecheck  Theme Check, the plugin the WordPress.org theme review runs.
+#               Runs with the core includes list (below).
+#   includes    Every line in the package's PHP that includes a core file
+#               (require/include with ABSPATH, WPINC, wp-admin/includes/,
+#               wp-includes/, wp-load.php, wp-config.php, wp-blog-header.php),
+#               in release/presubmit/core-includes.txt. WordPress.org allows
+#               one only with require_once, a function from that file used
+#               right after, where the request doesn't already load it
+#               (admin-ajax.php and admin screens load
+#               wp-admin/includes/admin.php). Review by hand: report only,
+#               never fails --strict.
 #   runtime     A site with WP_DEBUG on the lowest PHP ("Requires PHP") and the
 #               newest: switching to the theme prints nothing, then the home
 #               page, a single post (and its second page), a page, a category,
@@ -39,7 +49,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 # Newer Playground CLI versions need Node 24; this one runs on Node 22.
 PLAYGROUND=${PLAYGROUND:-@wp-playground/cli@3.1.61}
 PHP_HIGH=${PHP_HIGH:-8.5}
-PORT=${PRESUBMIT_PORT:-9411}
+PORT=${PRESUBMIT_PORT:-9411}   # first of two ports (one per PHP version)
 what=all
 strict=0
 for arg in "$@"; do
@@ -67,6 +77,14 @@ build_package "$pkg"
 cp bin/presubmit/*.php "$out/"
 mounts=(--mount="$pkg:/wordpress/wp-content/themes/$slug" --mount="$out:/sp")
 
+# Core file includes in the package, as "file:line: code" (report only).
+core_includes="$out/core-includes.txt"
+if [ "$what" = all ] || [ "$what" = themecheck ]; then
+	( cd "$pkg" && grep -rnE --include='*.php' \
+		'(^|[^A-Za-z0-9_])(require|include)(_once)?([^A-Za-z0-9_]|$).*(ABSPATH|WPINC|wp-admin/includes/|wp-includes/|wp-load\.php|wp-config\.php|wp-blog-header\.php)' . \
+		|| true ) | sed -E 's#^\./##; s#^([^:]+:[0-9]+):[[:space:]]*#\1: #' | sort -t: -k1,1 -k2,2n > "$core_includes"
+fi
+
 # run-blueprint doesn't print runPHP output, so the scripts write to /sp.
 if [ "$what" = all ] || [ "$what" = themecheck ]; then
 	cat > "$out/bp-themecheck.json" <<JSON
@@ -79,11 +97,19 @@ JSON
 	cat "$out/theme-check.txt"
 fi
 
+# Stops a process and everything it started (npx runs the server as a child,
+# which would otherwise keep the port).
+kill_tree() { # pid
+	local child
+	for child in $(pgrep -P "$1" 2>/dev/null || true); do kill_tree "$child"; done
+	kill "$1" 2>/dev/null || true
+}
+
 # Starts a Playground server with the blueprint, opens every URL content.php
 # listed, and appends one result line per URL to runtime-<php>.txt.
-render() { # php
-	local php=$1 base="http://127.0.0.1:$PORT" log="$out/server-$1.log" pid name path status body ok
-	npx -y "$PLAYGROUND" server --blueprint="$out/bp-runtime-$php.json" --port="$PORT" "${mounts[@]}" > "$log" 2>&1 &
+render() { # php port
+	local php=$1 base="http://127.0.0.1:$2" log="$out/server-$1.log" pid name path status body ok
+	npx -y "$PLAYGROUND" server --blueprint="$out/bp-runtime-$php.json" --port="$2" "${mounts[@]}" > "$log" 2>&1 &
 	pid=$!
 	for _ in $(seq 1 300); do
 		if [ -s "$out/urls-$php.txt" ] && curl -fso /dev/null "$base/"; then break; fi
@@ -92,7 +118,8 @@ render() { # php
 	done
 	if [ ! -s "$out/urls-$php.txt" ] || ! curl -fso /dev/null "$base/"; then
 		echo "server=failed (see $log)" >> "$out/runtime-$php.txt"
-		kill "$pid" 2>/dev/null || true
+		kill_tree "$pid"
+		wait "$pid" 2>/dev/null || true
 		return 0
 	fi
 	echo "server=ok" >> "$out/runtime-$php.txt"
@@ -103,7 +130,7 @@ render() { # php
 		ok=yes
 		case "$name" in 404) [ "$status" = 404 ] || ok=no ;; *) [ "$status" = 200 ] || ok=no ;; esac
 		if [ "$name" != feed ]; then
-			grep -q "wp-content/themes/$slug/style.css" "$body" || ok=no
+			grep -qE "wp-content/themes/$slug/(assets/css/)?style\.css" "$body" || ok=no
 			grep -q 'class="skip-link' "$body" || ok=no
 			grep -q '<main id="primary"' "$body" || ok=no
 		fi
@@ -112,11 +139,12 @@ render() { # php
 		fi
 		echo "render $name status=$status ok=$ok" >> "$out/runtime-$php.txt"
 	done < "$out/urls-$php.txt"
-	kill "$pid" 2>/dev/null || true
+	kill_tree "$pid"
 	wait "$pid" 2>/dev/null || true
 }
 
 if [ "$what" = all ] || [ "$what" = runtime ]; then
+	port=$PORT
 	for php in "$php_low" "$PHP_HIGH"; do
 		rm -f "$out/urls-$php.txt" "$out/debug-$php.log" "$out/runtime-$php.txt"
 		cat > "$out/bp-runtime-$php.json" <<JSON
@@ -126,9 +154,17 @@ if [ "$what" = all ] || [ "$what" = runtime ]; then
 JSON
 		echo
 		echo "WP_DEBUG run on PHP $php..."
-		render "$php"
+		# A port per run, so a server that is slow to exit can't block the next.
+		render "$php" "$port"
+		port=$((port + 1))
 		cat "$out/runtime-$php.txt"
 	done
+fi
+
+if [ "$what" = all ] || [ "$what" = themecheck ]; then
+	echo
+	echo "Core file includes (review by hand: require_once only, a function from the file used right after, and only where the request doesn't already load it; admin-ajax.php and admin screens load wp-admin/includes/admin.php): $(grep -c . "$core_includes" || true)"
+	sed 's/^/  /' "$core_includes"
 fi
 
 echo

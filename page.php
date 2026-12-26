@@ -12,14 +12,10 @@ get_header();
 
 <main id="primary" class="site-main">
 	<?php
-	while ( have_posts() ) :
-		the_post();
-		get_template_part( 'template-parts/content', 'page' );
-
-		if ( comments_open() || get_comments_number() ) :
-			comments_template();
-		endif;
-	endwhile;
+	mytheme_primary_content_top();
+	mytheme_content_loop();
+	mytheme_pagination();
+	mytheme_primary_content_bottom();
 	?>
 </main>
 
