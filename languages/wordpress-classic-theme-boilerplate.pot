@@ -1,21 +1,22 @@
-# Copyright (C) 2026 WPGenius
+# Copyright (C) 2026 Team WPGenius
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WordPress Classic Theme Boilerplate 1.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/wordpress-classic-theme-boilerplate\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T10:49:55+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-26T12:43:14+00:00\n"
+"Project-Id-Version: WordPress Classic Theme Boilerplate 1.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/theme/wordpress-classic-theme-boilerplate\n"
 "X-Domain: wordpress-classic-theme-boilerplate\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Theme Name of the theme
 #: style.css:2
+#: includes/class-mytheme-block-patterns.php:54
 msgid "WordPress Classic Theme Boilerplate"
 msgstr ""
 
@@ -31,7 +32,7 @@ msgstr ""
 
 #. Author of the theme
 #: style.css:4
-msgid "WPGenius"
+msgid "Team WPGenius"
 msgstr ""
 
 #. Author URI of the theme
@@ -59,117 +60,93 @@ msgstr[1] ""
 msgid "Comments are closed."
 msgstr ""
 
-#: footer.php:16
-msgid "Footer"
+#: header.php:25
+msgid "Skip to content"
 msgstr ""
 
-#. translators: %s: WordPress, linked to wordpress.org.
-#: footer.php:33
-#, php-format
-msgid "Proudly powered by %s"
+#: includes/class-mytheme-block-patterns.php:60
+msgid "Call to action"
 msgstr ""
 
-#: footer.php:34
-msgid "https://wordpress.org/"
+#: includes/class-mytheme-block-patterns.php:61
+msgid "A heading, a sentence and a button."
 msgstr ""
 
-#: functions.php:78
+#: includes/class-mytheme-block-patterns.php:65
+msgid "Ready to get started?"
+msgstr ""
+
+#: includes/class-mytheme-block-patterns.php:69
+msgid "Tell your visitors what to do next, in one sentence."
+msgstr ""
+
+#: includes/class-mytheme-block-patterns.php:74
+msgid "Contact us"
+msgstr ""
+
+#: includes/class-mytheme-block-patterns.php:86
+msgid "Highlight"
+msgstr ""
+
+#: includes/class-mytheme-loop.php:79
+msgid "Previous:"
+msgstr ""
+
+#: includes/class-mytheme-loop.php:80
+msgid "Next:"
+msgstr ""
+
+#: includes/class-mytheme-setup.php:106
 msgid "Primary menu"
 msgstr ""
 
-#: functions.php:79
+#: includes/class-mytheme-setup.php:107
 msgid "Footer menu"
 msgstr ""
 
-#: functions.php:105
+#: includes/class-mytheme-setup.php:131
 #: sidebar.php:15
 msgid "Sidebar"
 msgstr ""
 
-#: functions.php:107
+#: includes/class-mytheme-setup.php:133
 msgid "Shown next to posts and pages."
 msgstr ""
 
-#: header.php:20
-msgid "Skip to content"
-msgstr ""
-
-#: header.php:49
-msgid "Primary"
-msgstr ""
-
-#: header.php:50
-msgid "Menu"
-msgstr ""
-
-#: inc/block-patterns.php:21
-msgid "Classic Theme Boilerplate"
-msgstr ""
-
-#: inc/block-patterns.php:27
-msgid "Call to action"
-msgstr ""
-
-#: inc/block-patterns.php:28
-msgid "A heading, a sentence and a button."
-msgstr ""
-
-#: inc/block-patterns.php:32
-msgid "Ready to get started?"
-msgstr ""
-
-#: inc/block-patterns.php:36
-msgid "Tell your visitors what to do next, in one sentence."
-msgstr ""
-
-#: inc/block-patterns.php:41
-msgid "Contact us"
-msgstr ""
-
-#: inc/block-patterns.php:53
-msgid "Highlight"
-msgstr ""
-
 #. translators: 1: post date, 2: post author.
-#: inc/template-tags.php:24
+#: includes/template-tags.php:24
 #, php-format
 msgid "Posted on %1$s by %2$s"
 msgstr ""
 
 #. translators: Used between list items; there is a space after the comma.
-#: inc/template-tags.php:38
+#: includes/template-tags.php:38
 msgid ", "
 msgstr ""
 
 #. translators: %s: list of categories.
-#: inc/template-tags.php:43
+#: includes/template-tags.php:43
 #, php-format
 msgid "Posted in %s"
 msgstr ""
 
 #. translators: %s: list of tags.
-#: inc/template-tags.php:49
+#: includes/template-tags.php:49
 #, php-format
 msgid "Tagged %s"
 msgstr ""
 
 #. translators: %s: post title, only visible to screen readers.
-#: inc/template-tags.php:58
+#: includes/template-tags.php:58
 #, php-format
 msgid "Leave a comment on %s"
 msgstr ""
 
 #. translators: %s: post title, only visible to screen readers.
-#: inc/template-tags.php:68
+#: includes/template-tags.php:68
 #: template-parts/content-page.php:37
 #, php-format
 msgid "Edit %s"
-msgstr ""
-
-#. translators: %s: the search query.
-#: search.php:19
-#, php-format
-msgid "Search results for: %s"
 msgstr ""
 
 #: searchform.php:14
@@ -179,14 +156,6 @@ msgstr ""
 #: searchform.php:16
 msgctxt "submit button"
 msgid "Search"
-msgstr ""
-
-#: single.php:21
-msgid "Previous:"
-msgstr ""
-
-#: single.php:22
-msgid "Next:"
 msgstr ""
 
 #: template-parts/content-none.php:13
@@ -217,6 +186,34 @@ msgstr ""
 #: template-parts/content.php:26
 #, php-format
 msgid "Continue reading %s"
+msgstr ""
+
+#: template-parts/footer/site-footer.php:14
+msgid "Footer"
+msgstr ""
+
+#. translators: %s: WordPress, linked to wordpress.org.
+#: template-parts/footer/site-footer.php:31
+#, php-format
+msgid "Proudly powered by %s"
+msgstr ""
+
+#: template-parts/footer/site-footer.php:32
+msgid "https://wordpress.org/"
+msgstr ""
+
+#: template-parts/header/site-header.php:38
+msgid "Primary"
+msgstr ""
+
+#: template-parts/header/site-header.php:39
+msgid "Menu"
+msgstr ""
+
+#. translators: %s: the search query.
+#: template-parts/page-header.php:21
+#, php-format
+msgid "Search results for: %s"
 msgstr ""
 
 #: theme.json
