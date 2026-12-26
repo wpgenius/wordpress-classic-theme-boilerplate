@@ -1,7 +1,7 @@
 /**
  * Opens and closes the primary menu on small screens.
  *
- * The "Menu" button is shown below 48em (style.css); it toggles the
+ * The "Menu" button is shown below 48em (assets/css/style.css); it toggles the
  * is-open class on the menu and keeps aria-expanded in step. Escape closes
  * the menu and returns focus to the button.
  */
