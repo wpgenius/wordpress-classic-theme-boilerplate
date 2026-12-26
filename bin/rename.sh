@@ -144,6 +144,11 @@ if [ -n "$files" ]; then
 	done
 fi
 
+# package-lock.json repeats the theme name (top level and packages[""]).
+if [ -f package-lock.json ]; then
+	perl -pi -e 's/"name": "\Q$ENV{OLD_SLUG}\E"/"name": "$ENV{SLUG}"/' package-lock.json
+fi
+
 # The "Rename script" CI job belongs to the boilerplate only. Left in, it
 # would rename an already renamed theme and fail.
 if [ -f .github/workflows/ci.yml ]; then

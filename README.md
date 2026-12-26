@@ -371,7 +371,9 @@ To test the connection without uploading, run **Deploy** manually from the
 Actions tab with *deploy* unticked. The *assets_only* input (WordPress.org
 directory images through plugin SVN) belongs to the `wporg` method, so for a
 theme it stops with an error; a theme's image is its `screenshot.png`, which
-ships in the zip.
+ships in the zip. The `WPORG_AUTO_DEPLOY` variable mentioned in the workflows is
+also for `wporg` only: FTPS and SSH deploy every release while `DEPLOY_ENABLED`
+is `true`.
 
 ## Bring an existing theme up to the standard
 
