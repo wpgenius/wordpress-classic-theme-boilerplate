@@ -51,8 +51,9 @@ Building a plugin? Start from
   are easy.
 
 **Using Claude Code?** The [wp-repo-standard](https://github.com/wpgenius/wp-repo-standard)
-plugin brings any existing plugin or theme repo up to the same workflow
-(`/wp-repo-standard:adopt`). See [With Claude Code](#with-claude-code-optional).
+plugin does the setup for you: `/wp-repo-standard:new` starts a theme from this
+boilerplate, and `/wp-repo-standard:adopt` brings any existing plugin or theme repo
+up to the same workflow. See [With Claude Code](#with-claude-code-optional).
 
 ## Try it in your browser
 
@@ -78,6 +79,10 @@ For your own theme, the demo works once the repo is public and has a release
 You need `git`, `perl` (both preinstalled on macOS and Linux) and, for step 4,
 the [GitHub CLI](https://cli.github.com) signed in with `gh auth login`.
 The examples create a theme called **Acme Journal**; use your own names.
+
+> **Tip:** with Claude Code, `/wp-repo-standard:new` runs all of these steps for you
+> (choose "classic theme"), including the GitHub repo and its settings. See
+> [With Claude Code](#with-claude-code-optional) to install it.
 
 ### 1. Get the code
 
@@ -373,7 +378,8 @@ in any WordPress theme or plugin repo, not only in themes started from this one.
 ### With Claude Code (optional)
 
 The Claude Code plugin **[wp-repo-standard](https://github.com/wpgenius/wp-repo-standard)**
-does all of this for you. Install it once:
+does all of this for you. Install it from the
+[Claude plugin directory](https://claude.ai/customize/plugins/id/79b782a9-6c8c-41f9-bef5-64db744f573e%40anthropic-plugin-directory) (Verified), or from its marketplace:
 
 ```bash
 claude plugin marketplace add wpgenius/wp-repo-standard
@@ -384,10 +390,16 @@ claude plugin install wp-repo-standard@wpgenius
 ```
 
 Inside Claude Code the same is `/plugin marketplace add wpgenius/wp-repo-standard`
-and then `/plugin install wp-repo-standard@wpgenius`. `/wp-repo-standard:adopt`
-audits the current theme or plugin repo against this standard, then adds the files
-and GitHub settings in one pull request (one issue per change). Code restructuring
-is only proposed. Issues and changes to the plugin itself belong in
+and then `/plugin install wp-repo-standard@wpgenius`. It adds four commands:
+
+| Command | What it does |
+|---|---|
+| `/wp-repo-standard:new` | Starts a new plugin, classic theme or block theme from the matching starter (this repo for a classic theme): the rename steps above, version 1.0.0, the GitHub repo and its settings. |
+| `/wp-repo-standard:adopt` | Audits the current theme or plugin repo against this standard, then adds the files and GitHub settings in one pull request (one issue per change). Code restructuring is only proposed. |
+| `/wp-repo-standard:submit` | Gets a plugin or theme through WordPress.org review. For a theme: the Theme Review handbook's required items, the Theme Unit Test, replies on the review ticket and the zip uploads. |
+| `/wp-repo-standard:assets` | WordPress.org icon, banner and screenshots for a plugin (a theme's image is its `screenshot.png`). |
+
+Issues and changes to the plugin itself belong in
 [wpgenius/wp-repo-standard](https://github.com/wpgenius/wp-repo-standard).
 
 ### By hand
