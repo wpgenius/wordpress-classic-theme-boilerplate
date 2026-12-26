@@ -368,7 +368,10 @@ the others stop with a notice ("v1.2.3 is superseded by v1.2.4"). Manual runs
 don't wait.
 
 To test the connection without uploading, run **Deploy** manually from the
-Actions tab with *deploy* unticked.
+Actions tab with *deploy* unticked. The *assets_only* input (WordPress.org
+directory images through plugin SVN) belongs to the `wporg` method, so for a
+theme it stops with an error; a theme's image is its `screenshot.png`, which
+ships in the zip.
 
 ## Bring an existing theme up to the standard
 

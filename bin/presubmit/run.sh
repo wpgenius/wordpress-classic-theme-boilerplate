@@ -4,7 +4,7 @@
 # fetches the Playground CLI. Needs Node 22+, curl and a network connection.
 #
 #   bin/presubmit/run.sh              # all checks
-#   bin/presubmit/run.sh themecheck   # Theme Check only
+#   bin/presubmit/run.sh themecheck   # Theme Check and the core includes list
 #   bin/presubmit/run.sh runtime      # WP_DEBUG runs only
 #   bin/presubmit/run.sh --strict     # exit 1 when any check fails (CI)
 #
@@ -14,6 +14,16 @@
 #
 # Checks:
 #   themecheck  Theme Check, the plugin the WordPress.org theme review runs.
+#               Runs with the core includes list (below).
+#   includes    Every line in the package's PHP that includes a core file
+#               (require/include with ABSPATH, WPINC, wp-admin/includes/,
+#               wp-includes/, wp-load.php, wp-config.php, wp-blog-header.php),
+#               in release/presubmit/core-includes.txt. WordPress.org allows
+#               one only with require_once, a function from that file used
+#               right after, where the request doesn't already load it
+#               (admin-ajax.php and admin screens load
+#               wp-admin/includes/admin.php). Review by hand: report only,
+#               never fails --strict.
 #   runtime     A site with WP_DEBUG on the lowest PHP ("Requires PHP") and the
 #               newest: switching to the theme prints nothing, then the home
 #               page, a single post (and its second page), a page, a category,
@@ -66,6 +76,14 @@ mkdir -p "$out"
 build_package "$pkg"
 cp bin/presubmit/*.php "$out/"
 mounts=(--mount="$pkg:/wordpress/wp-content/themes/$slug" --mount="$out:/sp")
+
+# Core file includes in the package, as "file:line: code" (report only).
+core_includes="$out/core-includes.txt"
+if [ "$what" = all ] || [ "$what" = themecheck ]; then
+	( cd "$pkg" && grep -rnE --include='*.php' \
+		'(^|[^A-Za-z0-9_])(require|include)(_once)?([^A-Za-z0-9_]|$).*(ABSPATH|WPINC|wp-admin/includes/|wp-includes/|wp-load\.php|wp-config\.php|wp-blog-header\.php)' . \
+		|| true ) | sed -E 's#^\./##; s#^([^:]+:[0-9]+):[[:space:]]*#\1: #' | sort -t: -k1,1 -k2,2n > "$core_includes"
+fi
 
 # run-blueprint doesn't print runPHP output, so the scripts write to /sp.
 if [ "$what" = all ] || [ "$what" = themecheck ]; then
@@ -141,6 +159,12 @@ JSON
 		port=$((port + 1))
 		cat "$out/runtime-$php.txt"
 	done
+fi
+
+if [ "$what" = all ] || [ "$what" = themecheck ]; then
+	echo
+	echo "Core file includes (review by hand: require_once only, a function from the file used right after, and only where the request doesn't already load it; admin-ajax.php and admin screens load wp-admin/includes/admin.php): $(grep -c . "$core_includes" || true)"
+	sed 's/^/  /' "$core_includes"
 fi
 
 echo
