@@ -30,6 +30,18 @@ Appearance → Menus: create a menu and choose "Primary menu" or "Footer menu" a
 
 == Changelog ==
 
+= 1.1.0 - 2026-12-26 =
+
+* Enhancement: Keep root files free of code: functions.php loads includes/theme-init.php only
+* Enhancement: Move theme functionality into classes under includes/
+* Enhancement: Move the CSS from the root style.css to assets/css/style.css
+* Enhancement: Add Astra-style action hooks to the templates
+* Enhancement: README: document the new file structure and how to extend it
+
+= 1.0.0 - 2026-12-15 =
+
+* Initial release.
+
 == Copyright ==
 
 WordPress Classic Theme Boilerplate WordPress Theme, (C) 2026 Team WPGenius.

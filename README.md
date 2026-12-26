@@ -51,8 +51,9 @@ Building a plugin? Start from
   are easy.
 
 **Using Claude Code?** The [wp-repo-standard](https://github.com/wpgenius/wp-repo-standard)
-plugin brings any existing plugin or theme repo up to the same workflow
-(`/wp-repo-standard:adopt`). See [With Claude Code](#with-claude-code-optional).
+plugin does the setup for you: `/wp-repo-standard:new` starts a theme from this
+boilerplate, and `/wp-repo-standard:adopt` brings any existing plugin or theme repo
+up to the same workflow. See [With Claude Code](#with-claude-code-optional).
 
 ## Try it in your browser
 
@@ -78,6 +79,10 @@ For your own theme, the demo works once the repo is public and has a release
 You need `git`, `perl` (both preinstalled on macOS and Linux) and, for step 4,
 the [GitHub CLI](https://cli.github.com) signed in with `gh auth login`.
 The examples create a theme called **Acme Journal**; use your own names.
+
+> **Tip:** with Claude Code, `/wp-repo-standard:new` runs all of these steps for you
+> (choose "classic theme"), including the GitHub repo and its settings. See
+> [With Claude Code](#with-claude-code-optional) to install it.
 
 ### 1. Get the code
 
@@ -108,12 +113,13 @@ Your theme:
   Name            Acme Journal
   Folder / slug   acme-journal   (text domain: acme-journal, translation file: languages/acme-journal.pot)
   Prefix          acme_journal   (functions, hooks)   constants: ACME_JOURNAL_*
+                  Acme_Journal_*   (classes, in includes/class-acme-journal-*.php)
                   acme-journal-*   (script and style handles, pattern names, block styles)
   Version         reset to 1.0.0, changelog emptied
 ```
 
-It renames every function, constant, handle, pattern, block style and text
-domain, fills in the `style.css` header and the copyright lines, and resets the
+It renames every function, class (and its file), constant, handle, pattern,
+block style and text domain, fills in the `style.css` header and the copyright lines, and resets the
 version to 1.0.0. The slug comes from the theme name, as WordPress.org requires
 (Theme Check compares them), so name the repo and the theme folder after it.
 
@@ -203,37 +209,86 @@ changes upstream. It is not part of the theme zip.
 
 ## Theme structure
 
+Root files hold no code of their own: `functions.php` only loads
+`includes/theme-init.php`, `style.css` only holds the theme header, and the
+templates call hooks. The functionality lives in `includes/`, one class per job.
+
 ```
-style.css                 theme header (name, version, requirements, tags) and the styles
-functions.php             theme supports, menus, the widget area, scripts and styles
-theme.json                colours, font sizes and layout widths for the editor and the site
-header.php / footer.php   <head>, skip link, site title or logo, menus, credits
-index.php                 blog index, and the fallback for every view
-single.php                a post, with post navigation and comments
-page.php                  a page
-archive.php               categories, tags, authors, dates
-search.php                search results
-404.php                   page not found, with a search form
-comments.php              the comment list and form
-sidebar.php               the "Sidebar" widget area (shown only when it has widgets)
-searchform.php            the search form, with a label tied to its field
-template-parts/           the post markup per view: content, -single, -page, -search, -none
-inc/template-tags.php     date and author, categories and tags, featured image
-inc/block-patterns.php    a block pattern, its category and a block style
-assets/js/navigation.js   the menu button on small screens
+style.css                    theme header only (name, version, requirements, tags)
+functions.php                loads includes/theme-init.php, nothing else
+theme.json                   colours, font sizes and layout widths for the editor and the site
+
+includes/
+  theme-init.php             the loader: defines MYTHEME_VERSION and requires every file below
+  theme-hooks.php            the template hooks (mytheme_header() fires mytheme_header, ...)
+  template-tags.php          date and author, categories and tags, featured image
+  class-mytheme-setup.php    theme supports, menus, content width, widget area, body classes
+  class-mytheme-enqueue.php  scripts and styles
+  class-mytheme-block-patterns.php  a block pattern, its category and a block style
+  class-mytheme-layout.php   prints the site header and footer on their hooks
+  class-mytheme-loop.php     prints the page title, the posts and the pagination in <main>
+
+header.php / footer.php      <head>, skip link, wp_head/wp_footer and the hooks around them
+index.php                    blog index, and the fallback for every view
+single.php / page.php        a post / a page (the loop adds post links and comments)
+archive.php / search.php     archives / search results
+404.php                      page not found, with a search form
+comments.php                 the comment list and form
+sidebar.php                  the "Sidebar" widget area (shown only when it has widgets)
+searchform.php               the search form, with a label tied to its field
+
+template-parts/
+  header/site-header.php     header image, site title or logo, tagline, primary menu
+  footer/site-footer.php     footer menu and credits
+  page-header.php            the title above the posts page, archives and search results
+  content*.php               the post markup per view: content, -single, -page, -search, -none
+
+assets/css/style.css         the theme styles
 assets/css/editor-style.css  extra styles for the block editor
-languages/                translation template (.pot)
-screenshot.png            1200×900, rendered from .wordpress-org/screenshot.svg
+assets/js/navigation.js      the menu button on small screens
+languages/                   translation template (.pot)
+screenshot.png               1200×900, rendered from .wordpress-org/screenshot.svg
 ```
+
+**Add functionality:** create `includes/class-mytheme-{name}.php` with one
+class, following the other class files: wrap it in
+`if ( ! class_exists( 'MyTheme_{Name}' ) )`, give it a static `init()` that
+creates the single instance, add the hooks in its private constructor and call
+`MyTheme_{Name}::init();` at the end of the file. Then add one `require` line
+to `includes/theme-init.php`. Name the file after the class (`MyTheme_Footer_Widgets`
+goes in `class-mytheme-footer-widgets.php`); `composer phpcs` checks it.
+
+**Use a template hook:** the templates call these, in this order:
+
+| Template | Hooks |
+|---|---|
+| `header.php` | `mytheme_html_before`, `mytheme_head_top`, `mytheme_head_bottom`, `mytheme_body_top`, `mytheme_header_before`, `mytheme_header`, `mytheme_header_after`, `mytheme_content_before`, `mytheme_content_top` |
+| `index.php`, `single.php`, `page.php`, `archive.php`, `search.php` | `mytheme_primary_content_top`, `mytheme_content_loop`, `mytheme_pagination`, `mytheme_primary_content_bottom` |
+| `sidebar.php` | `mytheme_sidebars_before`, `mytheme_sidebars_after` |
+| `footer.php` | `mytheme_content_bottom`, `mytheme_content_after`, `mytheme_footer_before`, `mytheme_footer`, `mytheme_footer_after`, `mytheme_body_bottom` |
+
+Add markup with `add_action()`, and take the theme's own markup off with
+`remove_action()` on the instance:
+
+```php
+// A bar above the site header.
+add_action( 'mytheme_header_before', 'myplugin_announcement_bar' );
+
+// Replace the site footer.
+remove_action( 'mytheme_footer', array( MyTheme_Layout::init(), 'site_footer' ) );
+add_action( 'mytheme_footer', 'myplugin_footer' );
+```
+
+**Add styles:** write CSS in `assets/css/style.css`, not in the root `style.css`.
 
 **Add a template:** follow the [template hierarchy](https://developer.wordpress.org/themes/basics/template-hierarchy/):
 `front-page.php`, `category.php` or `single-{post_type}.php` are picked up by name.
 
-**Add a pattern:** register it in `inc/block-patterns.php`, or drop a file in a
+**Add a pattern:** register it in `includes/class-mytheme-block-patterns.php`, or drop a file in a
 `patterns/` folder (WordPress registers those itself). The `wp-patterns` skill
 in `.claude/skills/` covers both.
 
-**Colours and sizes:** change them in `theme.json`; `style.css` reads them as
+**Colours and sizes:** change them in `theme.json`; `assets/css/style.css` reads them as
 `var(--wp--preset--color--primary)` and so on, so the editor and the site stay in step.
 
 ### Screenshot
@@ -363,7 +418,12 @@ the others stop with a notice ("v1.2.3 is superseded by v1.2.4"). Manual runs
 don't wait.
 
 To test the connection without uploading, run **Deploy** manually from the
-Actions tab with *deploy* unticked.
+Actions tab with *deploy* unticked. The *assets_only* input (WordPress.org
+directory images through plugin SVN) belongs to the `wporg` method, so for a
+theme it stops with an error; a theme's image is its `screenshot.png`, which
+ships in the zip. The `WPORG_AUTO_DEPLOY` variable mentioned in the workflows is
+also for `wporg` only: FTPS and SSH deploy every release while `DEPLOY_ENABLED`
+is `true`.
 
 ## Bring an existing theme up to the standard
 
@@ -373,7 +433,8 @@ in any WordPress theme or plugin repo, not only in themes started from this one.
 ### With Claude Code (optional)
 
 The Claude Code plugin **[wp-repo-standard](https://github.com/wpgenius/wp-repo-standard)**
-does all of this for you. Install it once:
+does all of this for you. Install it from the
+[Claude plugin directory](https://claude.ai/customize/plugins/id/79b782a9-6c8c-41f9-bef5-64db744f573e%40anthropic-plugin-directory) (Verified), or from its marketplace:
 
 ```bash
 claude plugin marketplace add wpgenius/wp-repo-standard
@@ -384,10 +445,16 @@ claude plugin install wp-repo-standard@wpgenius
 ```
 
 Inside Claude Code the same is `/plugin marketplace add wpgenius/wp-repo-standard`
-and then `/plugin install wp-repo-standard@wpgenius`. `/wp-repo-standard:adopt`
-audits the current theme or plugin repo against this standard, then adds the files
-and GitHub settings in one pull request (one issue per change). Code restructuring
-is only proposed. Issues and changes to the plugin itself belong in
+and then `/plugin install wp-repo-standard@wpgenius`. It adds four commands:
+
+| Command | What it does |
+|---|---|
+| `/wp-repo-standard:new` | Starts a new plugin, classic theme or block theme from the matching starter (this repo for a classic theme): the rename steps above, version 1.0.0, the GitHub repo and its settings. |
+| `/wp-repo-standard:adopt` | Audits the current theme or plugin repo against this standard, then adds the files and GitHub settings in one pull request (one issue per change). Code restructuring is only proposed. |
+| `/wp-repo-standard:submit` | Gets a plugin or theme through WordPress.org review. For a theme: the Theme Review handbook's required items, the Theme Unit Test, replies on the review ticket and the zip uploads. |
+| `/wp-repo-standard:assets` | WordPress.org icon, banner and screenshots for a plugin (a theme's image is its `screenshot.png`). |
+
+Issues and changes to the plugin itself belong in
 [wpgenius/wp-repo-standard](https://github.com/wpgenius/wp-repo-standard).
 
 ### By hand
