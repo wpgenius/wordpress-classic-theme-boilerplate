@@ -160,3 +160,5 @@ Stop and ask for help or consult canonical docs when:
 ## Example prompts
 
 Read `references/example-prompts.md`.
+
+Temporary line to test the skills sync.
