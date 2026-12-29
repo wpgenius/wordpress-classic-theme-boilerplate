@@ -245,12 +245,20 @@ for f in style.css readme.txt "languages/$SLUG.pot"; do
 	' "$f"
 done
 
-# The translation template's header: the new name and version, as make-pot
-# would write them (quotes and backslashes escaped for the .pot format).
+# The translation template: the header gets the new name and version, and the
+# entries that repeat the style.css header take their text from there (quotes
+# and backslashes escaped for the .pot format). `composer make-pot` rebuilds
+# the whole file.
 if [ -f "languages/$SLUG.pot" ]; then
-	perl -pi -e '
-		BEGIN { ($name = $ENV{NAME}) =~ s/(["\\])/\\$1/g }
-		s/^"Project-Id-Version: .*/"Project-Id-Version: $name 1.0.0\\n"/;
+	perl -0pi -e '
+		BEGIN {
+			local $/ = "\n";
+			open my $h, "<", "style.css" or die "style.css: $!";
+			while (<$h>) { $v{$1} = $2 if /^(Theme Name|Theme URI|Description|Author|Author URI):[ \t]*(.*?)\s*$/; }
+			s/(["\\])/\\$1/g for values %v;
+		}
+		s/^"Project-Id-Version: .*$/"Project-Id-Version: $v{"Theme Name"} 1.0.0\\n"/m;
+		s/^(#\. (Theme Name|Theme URI|Description|Author|Author URI) of the theme\n(?:#.*\n)*msgid ).*$/$1"$v{$2}"/gm;
 	' "languages/$SLUG.pot"
 fi
 
