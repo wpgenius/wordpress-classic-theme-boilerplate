@@ -237,13 +237,22 @@ perl -pi -e '
 ' style.css
 
 # Copyright lines: this year and the new author.
-for f in style.css readme.txt; do
+for f in style.css readme.txt "languages/$SLUG.pot"; do
 	[ -f "$f" ] || continue
 	perl -pi -e '
 		s/\(C\) \d{4} \Q$ENV{OLD_AUTHOR}\E/(C) $ENV{YEAR} $ENV{AUTHOR}/g if length $ENV{AUTHOR};
 		s/\(C\) \d{4} /(C) $ENV{YEAR} /g;
 	' "$f"
 done
+
+# The translation template's header: the new name and version, as make-pot
+# would write them (quotes and backslashes escaped for the .pot format).
+if [ -f "languages/$SLUG.pot" ]; then
+	perl -pi -e '
+		BEGIN { ($name = $ENV{NAME}) =~ s/(["\\])/\\$1/g }
+		s/^"Project-Id-Version: .*/"Project-Id-Version: $name 1.0.0\\n"/;
+	' "languages/$SLUG.pot"
+fi
 
 if [ -f readme.txt ]; then
 	# Never keep the boilerplate author's WordPress.org username.
