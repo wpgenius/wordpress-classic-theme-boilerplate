@@ -199,7 +199,9 @@ jobs:
           grep -q '^Theme Name: Acme Journal$' style.css
           grep -q '^Text Domain: acme-journal$' style.css
           grep -q '^Version: 1.0.0$' style.css
-          test -f languages/acme-journal.pot
+          grep -q "^# Copyright (C) $(date +%Y) Acme Inc\$" languages/acme-journal.pot
+          grep -qF '"Project-Id-Version: Acme Journal 1.0.0\n"' languages/acme-journal.pot
+          git diff --exit-code -- .github/scripts # copied as is, never renamed
           test -f includes/class-acme-journal-setup.php
           if grep -rIn --exclude-dir={.git,.claude,vendor,node_modules,release} --exclude={README.md,rename.sh,composer.lock} -ie mytheme -e wordpress-classic-theme-boilerplate .; then
             echo "::error::bin/rename.sh left the names above behind."
