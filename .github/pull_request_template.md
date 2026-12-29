@@ -11,6 +11,7 @@ Closes #
 - [ ] `npm run lint` passes
 - [ ] `bin/presubmit/run.sh` passes (Theme Check, and every kind of page with `WP_DEBUG` on)
 - [ ] Tried in WordPress: the pages this change touches, on a narrow and a wide screen
+- [ ] Security: input validated and sanitized, output escaped, a `sanitize_callback` on every Customizer setting, nonce and capability checks on every action (`composer security`)
 
 <!--
 Will merging this make a release? Only if the theme zip changes, that is, a

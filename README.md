@@ -40,7 +40,8 @@ Building a plugin? Start from
 **The workflow around it**
 - WordPress Coding Standards, PHP compatibility (7.4–8.5), JS/CSS lint and
   **Theme Check** (the plugin the WordPress.org theme review runs), all run on
-  every pull request, plus a `WP_DEBUG` run that opens every kind of page.
+  every pull request, plus a `WP_DEBUG` run that opens every kind of page and
+  security checks on the lines the pull request changes.
 - **Automatic releases:** merge a pull request and, if the theme changed, a new
   version is tagged, the changelog is written from the closed issues, and a
   zip is published. Docs-only changes don't make a release.
@@ -130,8 +131,8 @@ bin/rename.sh "Acme Journal" --author "Acme Inc" --author-uri https://example.co
 ```
 
 See `bin/rename.sh --help` for every option. Afterwards, read through `style.css`
-and `readme.txt`, draw your own screenshot (see [Screenshot](#screenshot)), and
-replace this README with your own.
+and `readme.txt`, fill in `REQUIREMENTS.md`, draw your own screenshot (see
+[Screenshot](#screenshot)), and replace this README with your own.
 
 ### 3. Run it locally
 
@@ -197,6 +198,7 @@ composer install
 |---|---|
 | `composer lint` | PHP syntax check |
 | `composer phpcs` / `composer phpcbf` | WordPress Coding Standards (check / auto-fix) |
+| `composer security` | Every security finding: escaping, input validation and sanitizing, nonces, prepared SQL (`phpcs-security.xml.dist`). For reviews; CI checks only the lines a change touches |
 | `composer make-pot` | Regenerate `languages/*.pot` |
 | `npm ci` then `npm run lint` | JS and CSS lint (`@wordpress/scripts`) |
 | `bin/presubmit/run.sh` | Theme Check, then a `WP_DEBUG` run on the lowest and newest PHP that opens every kind of page, in WordPress Playground (no Docker). See [Submitting to WordPress.org](#submitting-to-wordpressorg) |
@@ -206,6 +208,12 @@ composer install
 patterns skill from [WordPress/agent-skills](https://github.com/WordPress/agent-skills),
 which Claude Code loads in this repo. A monthly workflow opens a pull request when it
 changes upstream. It is not part of the theme zip.
+
+**For people and coding agents.** [`REQUIREMENTS.md`](REQUIREMENTS.md) says what the
+theme must do (purpose, users, features, out of scope, versions, services, data);
+[`AGENTS.md`](AGENTS.md) gives agents the commands, the layout, the theme rules and the
+repo rules, and `CLAUDE.md` points Claude Code to it. `bin/rename.sh` gives your theme a
+`REQUIREMENTS.md` to fill in. None of them ship.
 
 ## Theme structure
 
@@ -310,9 +318,12 @@ issue  →  branch  →  pull request (Closes #N)  →  squash merge to main  �
   The *Linked issue* check fails a PR whose description has no `Closes #N`. One
   request with several changes = one issue per change, delivered in one PR.
 - **CI** runs on every PR and must pass before merging: PHP 7.4–8.5 syntax, PHPCS,
-  JS/CSS lint, Theme Check, and the `WP_DEBUG` render run (home, post, page,
-  archives, search, 404 and the feed on the lowest and newest PHP). Theme Check's
+  the security sniffs, JS/CSS lint, Theme Check, and the `WP_DEBUG` render run (home,
+  post, page, archives, search, 404 and the feed on the lowest and newest PHP). Theme Check's
   REQUIRED and WARNING findings fail it; RECOMMENDED and INFO ones are listed.
+  The **Security** job fails only on security errors in lines the PR adds or edits
+  (`.github/scripts/security-check.sh`), so a theme with older findings isn't stuck;
+  it can't see a check that was removed, so it doesn't replace a review.
   Bump `Tested up to` in `style.css` and `readme.txt` after testing each new
   WordPress version.
 - **Releases are automatic.** On each merge to `main`, the
@@ -465,8 +476,10 @@ Issues and changes to the plugin itself belong in
    `deploy.yml`, `linked-issue.yml`, the `.github/scripts/` folder,
    `.github/dependabot.yml` and `bin/setup-github.sh`. Delete any older release or
    deploy workflow, or every change would be released twice. CI and tooling
-   (`ci.yml`, `bin/presubmit/`, `composer.json`, `phpcs.xml.dist`, `package.json`,
-   Docker) are optional.
+   (`ci.yml`, `bin/presubmit/`, `composer.json`, `phpcs.xml.dist`,
+   `phpcs-security.xml.dist`, `package.json`, Docker) are optional. CI's Security job
+   needs `phpcs-security.xml.dist` and WordPress Coding Standards in Composer; it checks
+   only changed lines, so it is safe to add to a theme with older findings.
 3. **Ignore files.** Start from this repo's `.gitignore` and `.distignore`, then add
    your project's own rules. Anything `.distignore` doesn't exclude ships in the zip,
    so check the package contains your runtime files (`languages/`, compiled
@@ -491,10 +504,12 @@ Issues and changes to the plugin itself belong in
 | `bin/setup-github.sh` | One-time GitHub settings for a new repo |
 | `bin/presubmit/` | Pre-submission checks (Theme Check, `WP_DEBUG` render run) |
 | `bin/screenshot.sh`, `.wordpress-org/` | The screenshot's source and the Playground demo (not shipped) |
+| `REQUIREMENTS.md`, `AGENTS.md`, `CLAUDE.md` | What the theme must do; instructions for coding agents (not shipped) |
 | `.claude/skills/` | WordPress skills for Claude Code (from WordPress/agent-skills; not shipped) |
 | `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/` | How to contribute and report security issues |
 | `docker-compose.yml`, `.env.example` | Local WordPress + MariaDB + phpMyAdmin |
 | `composer.json`, `phpcs.xml.dist` | PHP dev tools: syntax check, coding standards, translation template |
+| `phpcs-security.xml.dist`, `.github/scripts/security-check.sh` | Security sniffs only: CI's Security job (changed lines) and `composer security` (all) |
 | `package.json` | JS/CSS lint (`@wordpress/scripts`) |
 
 ## License

@@ -164,6 +164,54 @@ if [ -f .github/workflows/ci.yml ]; then
 	' .github/workflows/ci.yml
 fi
 
+# AGENTS.md: the lines about the boilerplate itself go.
+if [ -f AGENTS.md ]; then
+	perl -0pi -e 's/^<!-- Boilerplate only \(start\) -->\n.*?^<!-- Boilerplate only \(end\) -->\n\n?//msg' AGENTS.md
+fi
+
+# REQUIREMENTS.md describes the boilerplate; your theme starts with the headings.
+if [ -f REQUIREMENTS.md ]; then
+	cat >REQUIREMENTS.md <<EOF
+# Requirements: $NAME
+
+What this theme must do, for the people and the coding agents who change it.
+Keep it short and true; update it in the same pull request as a change it describes.
+Replace each line in brackets.
+
+## Purpose
+
+[What kind of site it is for and what it should look and feel like, in two or three sentences.]
+
+## Users
+
+[Who uses it: site visitors, editors, administrators, child theme developers.]
+
+## Must-have features
+
+- [Each feature it can't ship without.]
+
+## Out of scope
+
+- [What it deliberately doesn't do, so nobody adds it by accident. Post types,
+  shortcodes and other features that must outlive the theme belong in a plugin.]
+
+## Supported versions
+
+- WordPress 6.6 or later (\`Requires at least\`), tested up to the latest release.
+- PHP 7.4 or later (\`Requires PHP\`).
+
+## Dependencies and outside services
+
+- [Plugins it works with, bundled fonts, images and scripts with their licences, and
+  every outside service it calls: what is sent and when. "None" is an answer.]
+
+## Data stored
+
+- [Theme mods (Customizer settings), menu locations, widget areas and anything else
+  it saves. "Nothing of its own" is an answer.]
+EOF
+fi
+
 # Class files are named after their class (WordPress.Files.FileName), so they
 # follow the new class prefix: MyTheme_Setup in class-mytheme-setup.php becomes
 # Acme_Journal_Setup in class-acme-journal-setup.php. The requires in
