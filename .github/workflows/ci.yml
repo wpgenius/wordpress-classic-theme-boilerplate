@@ -201,7 +201,11 @@ jobs:
           grep -q '^Version: 1.0.0$' style.css
           grep -q "^# Copyright (C) $(date +%Y) Acme Inc\$" languages/acme-journal.pot
           grep -qF '"Project-Id-Version: Acme Journal 1.0.0\n"' languages/acme-journal.pot
-          git diff --exit-code -- .github/scripts # copied as is, never renamed
+          git diff --exit-code -- .github/scripts .github/workflows/props-bot.yml # copied as is, never renamed
+          if grep -in mytheme README.md; then
+            echo "::error::README.md still has the old class, constant or hook names above."
+            exit 1
+          fi
           test -f includes/class-acme-journal-setup.php
           if grep -rIn --exclude-dir={.git,.claude,vendor,node_modules,release} --exclude={README.md,rename.sh,composer.lock} -ie mytheme -e wordpress-classic-theme-boilerplate .; then
             echo "::error::bin/rename.sh left the names above behind."
