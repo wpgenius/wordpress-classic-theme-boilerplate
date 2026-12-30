@@ -149,6 +149,17 @@ if [ -n "$files" ]; then
 	done
 fi
 
+# README.md still describes the boilerplate (its name and links stay), but the
+# classes, constants, files and hooks it lists get their new names.
+if [ -f README.md ]; then
+	perl -pi -e '
+		s/MyTheme_/$ENV{CLASS}_/g;
+		s/MYTHEME/$ENV{CONST}/g;
+		s/mytheme-/$ENV{KEBAB}-/g;
+		s/mytheme/$ENV{FUNC}/g;
+	' README.md
+fi
+
 # package-lock.json repeats the theme name (top level and packages[""]).
 if [ -f package-lock.json ]; then
 	perl -pi -e 's/"name": "\Q$ENV{OLD_SLUG}\E"/"name": "$ENV{SLUG}"/' package-lock.json

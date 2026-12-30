@@ -326,6 +326,10 @@ issue  →  branch  →  pull request (Closes #N)  →  squash merge to main  �
   it can't see a check that was removed, so it doesn't replace a review.
   Bump `Tested up to` in `style.css` and `readme.txt` after testing each new
   WordPress version.
+- **Props Bot** comments on each PR with the people to credit (authors, reviewers,
+  commenters, reporters of the linked issues). Paste the lines that fit into the PR
+  description before merging. It sends their GitHub usernames and the repo's name to
+  WordPress.org; delete `.github/workflows/props-bot.yml` if you don't want that.
 - **Releases are automatic.** On each merge to `main`, the
   [Release workflow](.github/workflows/release.yml):
   1. releases only if the theme zip would change: it compares the package
@@ -499,7 +503,7 @@ Issues and changes to the plugin itself belong in
 |---|---|
 | `readme.txt` | WordPress.org theme readme; the changelog is maintained by the release workflow |
 | `.distignore` | What stays out of the zip and deploys (and so never triggers a release) |
-| `.github/` | CI, release, deploy, linked-issue check, Dependabot, agent skills sync |
+| `.github/` | CI, release, deploy, linked-issue check, Props Bot, Dependabot, agent skills sync |
 | `bin/rename.sh` | Turns the boilerplate into your theme (names, prefix, version) |
 | `bin/setup-github.sh` | One-time GitHub settings for a new repo |
 | `bin/presubmit/` | Pre-submission checks (Theme Check, `WP_DEBUG` render run) |
